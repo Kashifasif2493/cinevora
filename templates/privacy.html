@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap narrow prose">
+<h1>Privacy Policy</h1>
+<p>Last updated: {{ now_year }}. CineVora does not require registration. We do not ask for your name or email to use the site.</p>
+<h2>Information we collect</h2>
+<p>Our servers keep standard technical logs (IP address, browser type, pages visited) for security and to keep the site running. Search words you type are used only to show results.</p>
+<h2>Cookies and advertising</h2>
+<p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalized advertising at <a href="https://adssettings.google.com" rel="noopener nofollow">Google Ads Settings</a>. Where required, such as the EEA and UK, ads and cookies are shown only according to your consent choices.</p>
+<h2>Third-party content</h2>
+<p>Videos play from YouTube (using the privacy-enhanced domain, loaded only after you click play) and from the Internet Archive. These services may collect data under their own privacy policies. Download links lead to archive.org.</p>
+<h2>Children</h2><p>CineVora is not directed to children under 13 and does not knowingly collect their data.</p>
+<h2>Contact</h2><p>Privacy questions: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</div>
+{% endblock %}

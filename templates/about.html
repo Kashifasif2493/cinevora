@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}About Us | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap narrow prose">
+<h1>About CineVora</h1>
+<p>CineVora is a movie discovery website. We help you find movies from Hollywood, Bollywood, South India and the rest of the world, watch official trailers, and see where a movie is available on legal platforms.</p>
+<h2>Free movies, legally</h2>
+<p>CineVora does not host or stream copyrighted movies. The Free Legal Movies section lists full-length films that are in the public domain or released under open licenses. They play from the Internet Archive and can be downloaded from there.</p>
+<h2>Where our information comes from</h2>
+<p>Movie details come from Wikidata (CC0) and Wikipedia (CC BY-SA 4.0). Free films come from the Internet Archive. Our catalog is updated automatically every day. Because it is automatic, a detail can occasionally be incomplete or wrong. Tell us and we will fix it.</p>
+<h2>Contact</h2><p>Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</div>
+{% endblock %}

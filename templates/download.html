@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Download {{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} Free - Legal | {{ site_name }}{% endblock %}
+{% block desc %}Legal free download of {{ m.title }}, a public-domain / open-license film from the Internet Archive.{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <header class="page-head"><h1>Download {{ m.title }}</h1>
+  <p class="lead">This film is free to download because it is public domain or openly licensed.</p></header>
+  <ul class="facts">{% if m.quality %}<li>{{ m.quality }}</li>{% endif %}{% if m.runtime %}<li>{{ m.runtime }} min</li>{% endif %}<li>Source: Internet Archive</li></ul>
+  <div class="actions"><a class="btn" href="{{ m.download_url }}" rel="nofollow noopener">Download from Internet Archive</a><a class="btn ghost" href="/watch/{{ m.slug }}">Watch online instead</a></div>
+  <p class="small">The file comes directly from archive.org, not from CineVora. License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a>. Check the rules in your country before reusing or redistributing the film.</p>
+  <div class="gap"></div>
+  {{ ui.ad() }}
+</div>
+{% endblock %}

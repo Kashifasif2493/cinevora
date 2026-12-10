@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block main %}
+{% if hero %}
+<section class="hero">
+  {% if hero.poster_url %}<img class="hero-bg" src="{{ hero.poster_url }}" alt="" aria-hidden="true">{% endif %}
+  <div class="hero-in">
+    <div>
+      <p class="kicker">Trending now</p>
+      <h1>{{ hero.title }}</h1>
+      <ul class="facts">
+        {% if hero.year %}<li>{{ hero.year }}</li>{% endif %}
+        {% if hero.runtime %}<li>{{ hero.runtime }} min</li>{% endif %}
+        <li>{{ region_label.get(hero.region, 'International') }}</li>
+        {% if hero.language %}<li>{{ hero.language.split(',')[0] }}</li>{% endif %}
+      </ul>
+      <p class="lead">{{ hero.overview[:230] }}{% if hero.overview|length > 230 %}...{% endif %}</p>
+      <div class="actions"><a class="btn" href="/movie/{{ hero.slug }}">Movie details</a><a class="btn ghost" href="/free-movies">Browse free movies</a></div>
+    </div>
+    {% if hero.poster_url %}<a class="hero-poster" href="/movie/{{ hero.slug }}" aria-label="{{ hero.title }}"><img src="{{ hero.poster_url }}" alt="{{ hero.title }} poster" width="300" height="450"></a>{% endif %}
+  </div>
+</section>
+{% else %}
+<section class="hero"><div class="hero-in"><div>
+  <h1>{{ site_name }}</h1><p class="lead">{{ tagline }}</p>
+  {% if syncing %}<p class="note">The movie catalog is loading for the first time. This takes a few minutes. Refresh the page shortly.</p>{% endif %}
+</div></div></section>
+{% endif %}
+<div class="wrap">
+  {{ ui.rail("Trending movies", "/trending", trending) }}
+</div>
+{% if free %}<div class="band"><div class="wrap">{{ ui.rail("Free legal movies", "/free-movies", free) }}</div></div>{% endif %}
+<div class="wrap">
+  {{ ui.ad() }}
+  {{ ui.rail("Latest movies", "/latest", latest) }}
+  {{ ui.rail("Hollywood", "/hollywood", regions.hollywood) }}
+  {{ ui.rail("Bollywood", "/bollywood", regions.bollywood) }}
+  {{ ui.rail("Pakistani", "/pakistani", regions.pakistani) }}
+  {{ ui.rail("South Indian", "/south-indian", regions.south) }}
+  {{ ui.rail("International", "/international", regions.international) }}
+</div>
+{% endblock %}

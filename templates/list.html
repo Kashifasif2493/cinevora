@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ heading }}{% if page > 1 %} - Page {{ page }}{% endif %} | {{ site_name }}{% endblock %}
+{% block desc %}{{ desc }}{% endblock %}
+{% block ogtitle %}{{ heading }} | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <header class="page-head"><h1>{{ heading }}</h1><p class="lead">{{ desc }}</p></header>
+  {% if items %}{{ ui.grid(items) }}{{ ui.pager(path, page, pages) }}{{ ui.ad() }}
+  {% else %}<p class="note">No movies here yet. The catalog updates automatically every day.</p>{% endif %}
+</div>
+{% endblock %}

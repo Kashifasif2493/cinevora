@@ -1,0 +1,52 @@
+{% macro card(m) %}
+<a class="card" href="/movie/{{ m.slug }}">
+  <div class="poster">
+    <span class="ph" aria-hidden="true">{{ m.title[:1] }}</span>
+    {% if m.poster_url %}<img loading="lazy" src="{{ m.poster_url }}" alt="{{ m.title }} poster" width="300" height="450" onerror="this.remove()">{% endif %}
+    {% if m.is_free %}<span class="tag">Free</span>{% endif %}
+  </div>
+  <h3>{{ m.title }}</h3>
+  <p class="sub">{{ m.year or '' }}{% if m.language %}{{ ' · ' if m.year else '' }}{{ m.language.split(',')[0] }}{% endif %}</p>
+</a>
+{% endmacro %}
+
+{% macro grid(items) %}
+<div class="grid">{% for m in items %}{{ card(m) }}{% endfor %}</div>
+{% endmacro %}
+
+{% macro row(title, href, items) %}
+{% if items %}
+<section class="block">
+  <div class="block-head"><h2>{{ title }}</h2><a href="{{ href }}">See all</a></div>
+  {{ grid(items) }}
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro rail(title, href, items) %}
+{% if items %}
+<section class="block">
+  <div class="block-head"><h2>{{ title }}</h2><a href="{{ href }}">View all</a></div>
+  <div class="rail-wrap"><div class="rail">{% for m in items %}{{ card(m) }}{% endfor %}</div></div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro pager(path, page, pages, q='') %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page > 1 %}<a href="{{ path }}?{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page-1 }}" rel="prev">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ path }}?{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page+1 }}" rel="next">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro ad() %}
+{% if adsense_client and adsense_slot %}
+<div class="ad" aria-label="Advertisement">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense_client }}" data-ad-slot="{{ adsense_slot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+{% endif %}
+{% endmacro %}

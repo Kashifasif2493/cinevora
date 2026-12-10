@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ a.title }} | {{ site_name }}{% endblock %}
+{% block desc %}{{ a.summary }}{% endblock %}
+{% block ogtype %}article{% endblock %}
+{% block main %}
+<div class="wrap narrow prose">
+  <h1>{{ a.title }}</h1><p class="small">{{ a.date }}</p>
+  {{ a.html|safe }}
+  {{ ui.ad() }}
+</div>
+{% endblock %}

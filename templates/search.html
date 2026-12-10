@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Search{% if q %}: {{ q }}{% endif %} | {{ site_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+{% block main %}
+<div class="wrap">
+  <header class="page-head"><h1>{% if q %}Results for "{{ q }}"{% else %}Search movies{% endif %}</h1>
+  {% if q and total %}<p class="lead">{{ total }} movie{{ '' if total == 1 else 's' }} found.</p>{% endif %}</header>
+  {% if items %}{{ ui.grid(items) }}{{ ui.pager("/search", page, pages, q) }}
+  {% elif q|length >= 2 %}<p class="note">No movies found for "{{ q }}". Try a different title, genre or language.</p>
+  {% else %}<p class="note">Type at least 2 letters to search by title, genre or language.</p>{% endif %}
+</div>
+{% endblock %}

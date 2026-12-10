@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} - Details{% if m.trailer_yt %}, Trailer{% endif %}{% if m.is_free %} & Free Watch{% endif %} | {{ site_name }}{% endblock %}
+{% block desc %}{{ m.overview[:155] }}{% endblock %}
+{% block ogtitle %}{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} | {{ site_name }}{% endblock %}
+{% block ogtype %}video.movie{% endblock %}
+{% block ogimage %}{% if m.poster_url %}<meta property="og:image" content="{{ m.poster_url }}">{% endif %}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ ld|tojson }}</script>
+{% endblock %}
+{% block main %}
+<article class="detail">
+  <div class="detail-bg">{% if m.poster_url %}<img src="{{ m.poster_url }}" alt="" aria-hidden="true">{% endif %}</div>
+  <div class="wrap detail-grid">
+    <div class="poster big"><span class="ph" aria-hidden="true">{{ m.title[:1] }}</span>
+      {% if m.poster_url %}<img src="{{ m.poster_url }}" alt="{{ m.title }} poster" width="300" height="450" onerror="this.remove()">{% endif %}</div>
+    <div class="info">
+      <h1>{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</h1>
+      <ul class="facts">
+        {% if m.release_date %}<li>Released {{ m.release_date }}</li>{% endif %}
+        {% if m.runtime %}<li>{{ m.runtime }} min</li>{% endif %}
+        {% if m.language %}<li>{{ m.language }}</li>{% endif %}
+        {% if m.country %}<li>{{ m.country }}</li>{% endif %}
+        {% if m.quality %}<li>{{ m.quality }}</li>{% endif %}
+        <li>{{ region_label.get(m.region, 'International') }}</li>
+      </ul>
+      {% if genres %}<p class="chips">{% for g in genres %}<a href="/search?q={{ g|urlencode }}">{{ g }}</a>{% endfor %}</p>{% endif %}
+      <p class="overview">{{ m.overview }}</p>
+      {% if m.wiki_url %}<p class="small">Summary from <a href="{{ m.wiki_url }}" rel="noopener nofollow">Wikipedia</a> (CC BY-SA 4.0).</p>{% endif %}
+      <div class="actions" id="watch">
+        {% if m.is_free %}
+          <a class="btn" href="/watch/{{ m.slug }}">Watch free online</a>
+          <a class="btn ghost" href="/download/{{ m.slug }}">Free download</a>
+        {% else %}
+          <a class="btn" href="{{ jw }}" rel="nofollow noopener" target="_blank">Where to watch legally</a>
+          <a class="btn ghost" href="{{ gq }}" rel="nofollow noopener" target="_blank">Search on Google</a>
+        {% endif %}
+      </div>
+      {% if not m.is_free %}<p class="small">This movie is under copyright, so CineVora does not stream or offer downloads of it. The links above show official platforms where it is available.</p>
+      {% else %}<p class="small">License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a></p>{% endif %}
+    </div>
+  </div>
+  <div class="wrap">
+    {% if m.trailer_yt %}
+    <section class="block"><div class="block-head"><h2>Official video</h2></div>
+      <div class="yt" data-id="{{ m.trailer_yt }}" data-title="{{ m.title }}">
+        <button type="button" aria-label="Play video: {{ m.title }}"><img loading="lazy" src="https://i.ytimg.com/vi/{{ m.trailer_yt }}/hqdefault.jpg" alt=""><span class="play"></span></button>
+      </div></section>
+    {% endif %}
+    {{ ui.ad() }}
+    {{ ui.rail("More like this", "/" + ({'south':'south-indian'}.get(m.region, m.region)), related) }}
+  </div>
+</article>
+{% endblock %}
