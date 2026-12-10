@@ -179,7 +179,7 @@ def sync_wikidata():
     today = date.today()
     for y in range(today.year, today.year - YEARS_BACK - 1, -1):
         rows = []
-                for msl, extra in ((MIN_SITELINKS, ""), (1, "?film wdt:P495 wd:Q843."), (1, "?film wdt:P495 wd:Q668; wdt:P364 ?xl. VALUES ?xl { wd:Q5885 wd:Q8097 wd:Q36236 wd:Q33673 }"), (1, "?film wdt:P495 wd:Q668; wdt:P364 wd:Q1568.")):
+        for msl, extra in ((MIN_SITELINKS, ""), (1, "?film wdt:P495 wd:Q843."), (1, "?film wdt:P495 wd:Q668; wdt:P364 ?xl. VALUES ?xl { wd:Q5885 wd:Q8097 wd:Q36236 wd:Q33673 }"), (1, "?film wdt:P495 wd:Q668; wdt:P364 wd:Q1568.")):
             r = http_get("https://query.wikidata.org/sparql",
                          params={"query": SPARQL % dict(y=y, y1=y + 1, msl=msl, extra=extra), "format": "json"},
                          headers={"Accept": "application/sparql-results+json"}, timeout=90)
