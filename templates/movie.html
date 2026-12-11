@@ -4,16 +4,16 @@
 {% block desc %}{{ m.overview[:155] }}{% endblock %}
 {% block ogtitle %}{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} | {{ site_name }}{% endblock %}
 {% block ogtype %}video.movie{% endblock %}
-{% block ogimage %}{% if m.poster_url %}<meta property="og:image" content="{{ m.poster_url }}">{% endif %}{% endblock %}
+{% block ogimage %}{% if m.image %}<meta property="og:image" content="{{ m.image }}">{% endif %}{% endblock %}
 {% block head %}
 <script type="application/ld+json">{{ ld|tojson }}</script>
 {% endblock %}
 {% block main %}
 <article class="detail">
-  <div class="detail-bg">{% if m.poster_url %}<img src="{{ m.poster_url }}" alt="" aria-hidden="true">{% endif %}</div>
+  <div class="detail-bg">{% if m.image %}<img src="{{ m.image }}" alt="" aria-hidden="true">{% endif %}</div>
   <div class="wrap detail-grid">
     <div class="poster big"><span class="ph" aria-hidden="true">{{ m.title[:1] }}</span>
-      {% if m.poster_url %}<img src="{{ m.poster_url }}" alt="{{ m.title }} poster" width="300" height="450" onerror="this.remove()">{% endif %}</div>
+      {% if m.image %}<img src="{{ m.image }}" alt="{{ m.title }} poster" width="300" height="450" onerror="this.remove()">{% endif %}</div>
     <div class="info">
       <h1>{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</h1>
       <ul class="facts">
@@ -27,26 +27,37 @@
       {% if genres %}<p class="chips">{% for g in genres %}<a href="/search?q={{ g|urlencode }}">{{ g }}</a>{% endfor %}</p>{% endif %}
       <p class="overview">{{ m.overview }}</p>
       {% if m.wiki_url %}<p class="small">Summary from <a href="{{ m.wiki_url }}" rel="noopener nofollow">Wikipedia</a> (CC BY-SA 4.0).</p>{% endif %}
-      <div class="actions" id="watch">
+      <div class="actions">
         {% if m.is_free %}
-          <a class="btn" href="/watch/{{ m.slug }}">Watch free online</a>
+          <a class="btn" href="#watch">Watch free here</a>
           <a class="btn ghost" href="/download/{{ m.slug }}">Free download</a>
+        {% elif m.trailer_yt %}
+          <a class="btn" href="#watch">Watch trailer</a>
+          <a class="btn ghost" href="{{ jw }}" rel="nofollow noopener" target="_blank">Where to watch legally</a>
         {% else %}
           <a class="btn" href="{{ jw }}" rel="nofollow noopener" target="_blank">Where to watch legally</a>
-          <a class="btn ghost" href="{{ gq }}" rel="nofollow noopener" target="_blank">Search on Google</a>
+          <a class="btn ghost" href="{{ yts }}" rel="nofollow noopener" target="_blank">Find trailer on YouTube</a>
         {% endif %}
       </div>
-      {% if not m.is_free %}<p class="small">This movie is under copyright, so CineVora does not stream or offer downloads of it. The links above show official platforms where it is available.</p>
+      {% if not m.is_free %}<p class="small">This movie is under copyright, so CineVora shows its trailer and links to official platforms where you can watch it. We do not stream or offer downloads of it.</p>
       {% else %}<p class="small">License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a></p>{% endif %}
     </div>
   </div>
   <div class="wrap">
-    {% if m.trailer_yt %}
-    <section class="block"><div class="block-head"><h2>Official video</h2></div>
-      <div class="yt" data-id="{{ m.trailer_yt }}" data-title="{{ m.title }}">
-        <button type="button" aria-label="Play video: {{ m.title }}"><img loading="lazy" src="https://i.ytimg.com/vi/{{ m.trailer_yt }}/hqdefault.jpg" alt=""><span class="play"></span></button>
-      </div></section>
-    {% endif %}
+    <section class="block" id="watch">
+      <div class="block-head"><h2>{% if m.is_free %}Watch free on CineVora{% else %}Watch the trailer{% endif %}</h2></div>
+      {% if m.is_free %}
+        <div class="player" data-embed="https://archive.org/embed/{{ m.archive_id|urlencode }}">
+          {% if mp4 %}<video controls preload="none" playsinline poster="{{ m.image or '' }}"><source src="{{ m.download_url }}" type="video/mp4"></video>
+          {% else %}<iframe src="https://archive.org/embed/{{ m.archive_id|urlencode }}" title="{{ m.title }}" allowfullscreen loading="lazy"></iframe>{% endif %}
+        </div>
+        <div class="actions"><a class="btn" href="/download/{{ m.slug }}">Free download</a>{% if mp4 %}<button type="button" class="btn ghost" data-alt-player>Player not working? Try alternate</button>{% endif %}</div>
+      {% elif m.trailer_yt %}
+        <div class="yt" data-id="{{ m.trailer_yt }}" data-title="{{ m.title }}"><button type="button" aria-label="Play trailer: {{ m.title }}"><img loading="lazy" src="https://i.ytimg.com/vi/{{ m.trailer_yt }}/hqdefault.jpg" alt=""><span class="play"></span></button></div>
+      {% else %}
+        <p class="note">Trailer is not available yet. It will appear here automatically when found, or you can <a href="{{ yts }}" rel="nofollow noopener" target="_blank">search for it on YouTube</a>.</p>
+      {% endif %}
+    </section>
     {{ ui.ad() }}
     {{ ui.rail("More like this", "/" + ({'south':'south-indian'}.get(m.region, m.region)), related) }}
   </div>
