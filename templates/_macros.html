@@ -1,8 +1,8 @@
 {% macro card(m) %}
 <a class="card" href="/movie/{{ m.slug }}">
-  <div class="poster">
-    <span class="ph" aria-hidden="true">{{ m.title[:1] }}</span>
-    {% if m.poster_url %}<img loading="lazy" src="{{ m.poster_url }}" alt="{{ m.title }} poster" width="300" height="450" onerror="this.remove()">{% endif %}
+  <div class="poster" style="--h:{{ (m.title|length * 53 + (m.year or 0)) % 360 }}">
+    <span class="ph" aria-hidden="true">{{ m.title }}<small>{{ m.year or '' }}</small></span>
+    {% if m.image %}<img loading="lazy" src="{{ m.image }}" alt="{{ m.title }} poster" width="300" height="450" onerror="if(!this.dataset.f&&this.src.indexOf('maxresdefault')>0){this.dataset.f=1;this.src=this.src.replace('maxresdefault','mqdefault')}else{this.remove()}">{% endif %}
     {% if m.is_free %}<span class="tag">Free</span>{% endif %}
   </div>
   <h3>{{ m.title }}</h3>
