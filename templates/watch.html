@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui with context %}
 {% block title %}Watch {{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} Free Online | {{ site_name }}{% endblock %}
-{% block desc %}Watch {{ m.title }} free online. Public-domain / open-license film streamed from the Internet Archive.{% endblock %}
+{% block desc %}Watch {{ m.title }} free online on CineVora. Public-domain / open-license film.{% endblock %}
 {% block main %}
 <div class="wrap narrow">
   <header class="page-head"><h1>{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</h1></header>
-  <div class="player"><iframe src="https://archive.org/embed/{{ m.archive_id|urlencode }}" title="{{ m.title }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <div class="actions"><a class="btn ghost" href="/movie/{{ m.slug }}">Movie details</a><a class="btn" href="/download/{{ m.slug }}">Free download</a></div>
-  <p class="small">Streamed from the Internet Archive. License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a>. If the player does not load, <a href="https://archive.org/details/{{ m.archive_id|urlencode }}" rel="noopener nofollow">open it on archive.org</a>.</p>
+  <div class="player" data-embed="https://archive.org/embed/{{ m.archive_id|urlencode }}">
+    {% if mp4 %}<video controls preload="none" playsinline poster="{{ m.image or '' }}"><source src="{{ m.download_url }}" type="video/mp4"></video>
+    {% else %}<iframe src="https://archive.org/embed/{{ m.archive_id|urlencode }}" title="{{ m.title }}" allowfullscreen loading="lazy"></iframe>{% endif %}
+  </div>
+  <div class="actions"><a class="btn" href="/download/{{ m.slug }}">Free download</a><a class="btn ghost" href="/movie/{{ m.slug }}">Movie details</a>{% if mp4 %}<button type="button" class="btn ghost" data-alt-player>Player not working? Try alternate</button>{% endif %}</div>
+  <p class="small">Source: Internet Archive. License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a>.</p>
   <div class="gap"></div>
   {{ ui.ad() }}
 </div>
