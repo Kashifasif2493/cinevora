@@ -98,9 +98,11 @@ def movie(slug):
     genres = [g.strip() for g in (m.get("genres") or "").split(",") if g.strip()]
     ld = {"@context": "https://schema.org", "@type": "Movie", "name": m["title"], "description": m["overview"],
           "datePublished": m.get("release_date") or (str(m["year"]) if m.get("year") else None),
-          "image": m.get("poster_url"), "genre": genres or None, "inLanguage": m.get("language")}
+          "image": m.get("image"), "genre": genres or None, "inLanguage": m.get("language")}
     ld = {k: v for k, v in ld.items() if v}
-    return render_template("movie.html", m=m, related=related, genres=genres, ld=ld,
+    mp4 = bool(m.get("download_url") and m["download_url"].lower().endswith(".mp4"))
+    return render_template("movie.html", m=m, related=related, genres=genres, ld=ld, mp4=mp4,
+                           yts="https://www.youtube.com/results?search_query=" + quote(m["title"] + " official trailer"),
                            jw=f"https://www.justwatch.com/us/search?q={quote(m['title'])}",
                            gq=f"https://www.google.com/search?q={q}+where+to+watch")
 
@@ -109,7 +111,8 @@ def watch(slug):
     m = db.get_movie(slug) or abort(404)
     if not (m["is_free"] and m.get("archive_id")):
         return redirect(f"/movie/{slug}#watch", 302)
-    return render_template("watch.html", m=m)
+    mp4 = bool(m.get("download_url") and m["download_url"].lower().endswith(".mp4"))
+    return render_template("watch.html", m=m, mp4=mp4)
 
 @app.route("/download/<slug>")
 def download(slug):
