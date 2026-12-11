@@ -23,3 +23,16 @@ document.querySelectorAll(".rail-wrap").forEach(function (w) {
     w.appendChild(b);
   });
 });
+
+// Free movie player: apna <video> player; agar chal na sake to Archive ka player khud khul jata hai
+document.querySelectorAll(".player[data-embed]").forEach(function (p) {
+  function toEmbed() {
+    if (p.querySelector("iframe")) return;
+    var f = document.createElement("iframe");
+    f.src = p.getAttribute("data-embed"); f.title = "Movie player"; f.allowFullscreen = true;
+    p.innerHTML = ""; p.appendChild(f);
+  }
+  var v = p.querySelector("video");
+  if (v) { var s = v.querySelector("source"); if (s) s.addEventListener("error", toEmbed); v.addEventListener("error", toEmbed); }
+  var b = document.querySelector("[data-alt-player]"); if (b) b.addEventListener("click", toEmbed);
+});
