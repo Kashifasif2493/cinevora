@@ -3,7 +3,7 @@
 {% block main %}
 {% if hero %}
 <section class="hero">
-  {% if hero.poster_url %}<img class="hero-bg" src="{{ hero.poster_url }}" alt="" aria-hidden="true">{% endif %}
+  {% if hero.image %}<img class="hero-bg" src="{{ hero.image }}" alt="" aria-hidden="true">{% endif %}
   <div class="hero-in">
     <div>
       <p class="kicker">Trending now</p>
@@ -17,7 +17,7 @@
       <p class="lead">{{ hero.overview[:230] }}{% if hero.overview|length > 230 %}...{% endif %}</p>
       <div class="actions"><a class="btn" href="/movie/{{ hero.slug }}">Movie details</a><a class="btn ghost" href="/free-movies">Browse free movies</a></div>
     </div>
-    {% if hero.poster_url %}<a class="hero-poster" href="/movie/{{ hero.slug }}" aria-label="{{ hero.title }}"><img src="{{ hero.poster_url }}" alt="{{ hero.title }} poster" width="300" height="450"></a>{% endif %}
+    {% if hero.image %}<a class="hero-poster" href="/movie/{{ hero.slug }}" aria-label="{{ hero.title }}"><img src="{{ hero.image }}" alt="{{ hero.title }} poster" width="300" height="450" onerror="this.src=this.src.replace('maxresdefault','mqdefault')"></a>{% endif %}
   </div>
 </section>
 {% else %}
