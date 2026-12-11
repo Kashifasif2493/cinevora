@@ -114,17 +114,34 @@ def list_movies(region=None, free=None, source=None, min_year=None, order="lates
         total = c.execute(select(func.count()).select_from(movies).where(where)).scalar() or 0
         rows = c.execute(select(movies).where(where).order_by(*ob)
                          .limit(per).offset((max(page, 1) - 1) * per)).fetchall()
-    return [dict(r._mapping) for r in rows], total
+    return [_row(r) for r in rows], total
 
 def get_movie(slug):
     with engine.connect() as c:
         r = c.execute(select(movies).where(movies.c.slug == slug)).first()
-    return dict(r._mapping) if r else None
+    return _row(r) if r else None
 
 def all_slugs():
     with engine.connect() as c:
         rows = c.execute(select(movies.c.slug, movies.c.updated_at).where(VISIBLE)).fetchall()
     return rows
+
+def _row(r):
+    x = dict(r._mapping)
+    yt = x.get("trailer_yt")
+    x["image"] = x.get("poster_url") or (f"https://i.ytimg.com/vi/{yt}/maxresdefault.jpg" if yt else None)
+    return x
+
+def trailer_candidates(limit):
+    with engine.connect() as c:
+        return c.execute(select(movies.c.id, movies.c.title, movies.c.year).where(and_(
+            VISIBLE, movies.c.source == "wikidata",
+            or_(movies.c.trailer_yt.is_(None), movies.c.trailer_yt == ""))
+        ).order_by(desc(movies.c.popularity)).limit(limit * 8)).fetchall()
+
+def set_trailer(mid, vid):
+    with engine.begin() as c:
+        c.execute(update(movies).where(movies.c.id == mid).values(trailer_yt=vid))
 
 def has_overview(source, source_id):
     m = find(source, source_id)
