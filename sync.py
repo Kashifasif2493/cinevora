@@ -145,7 +145,7 @@ def sync_archive():
 # ---------------------------------------------------------------- Wikidata + Wikipedia
 SPARQL = """
 SELECT ?film ?filmLabel ?date ?article ?sl
-  (SAMPLE(?img) AS ?image) (SAMPLE(?yt) AS ?ytid) (SAMPLE(?dur) AS ?duration)
+  (SAMPLE(?img) AS ?image) (SAMPLE(?pst) AS ?poster) (SAMPLE(?yt) AS ?ytid) (SAMPLE(?dur) AS ?duration)
   (GROUP_CONCAT(DISTINCT ?genreL; separator=", ") AS ?genres)
   (GROUP_CONCAT(DISTINCT ?langL; separator=", ") AS ?langs)
   (GROUP_CONCAT(DISTINCT ?countryL; separator=", ") AS ?countries)
@@ -157,6 +157,7 @@ WHERE {
   ?article schema:about ?film; schema:isPartOf <https://en.wikipedia.org/>.
   ?film rdfs:label ?filmLabel. FILTER(LANG(?filmLabel) = "en")
   OPTIONAL { ?film wdt:P18 ?img }
+  OPTIONAL { ?film wdt:P3383 ?pst }
   OPTIONAL { ?film wdt:P1651 ?yt }
   OPTIONAL { ?film wdt:P2047 ?dur }
   OPTIONAL { ?film wdt:P136 ?g. ?g rdfs:label ?genreL. FILTER(LANG(?genreL) = "en") }
@@ -179,7 +180,7 @@ def sync_wikidata():
     today = date.today()
     for y in range(today.year, today.year - YEARS_BACK - 1, -1):
         rows = []
-        for msl, extra in ((MIN_SITELINKS, ""), (1, "?film wdt:P495 wd:Q843."), (1, "?film wdt:P495 wd:Q668; wdt:P364 ?xl. VALUES ?xl { wd:Q5885 wd:Q8097 wd:Q36236 wd:Q33673 }"), (1, "?film wdt:P495 wd:Q668; wdt:P364 wd:Q1568.")):
+        for msl, extra in ((MIN_SITELINKS, ""), (1, "?film wdt:P495 wd:Q843."), (1, "?film wdt:P495 wd:Q668; wdt:P364 ?xl. VALUES ?xl { wd:Q5885 wd:Q8097 wd:Q36236 wd:Q33673 }"), (1, "?film wdt:P495 wd:Q668; wdt:P364 wd:Q1568.")):  # Pakistan, South India, Hindi (kam sitelinks bhi chalenge)
             r = http_get("https://query.wikidata.org/sparql",
                          params={"query": SPARQL % dict(y=y, y1=y + 1, msl=msl, extra=extra), "format": "json"},
                          headers={"Accept": "application/sparql-results+json"}, timeout=90)
@@ -198,7 +199,7 @@ def sync_wikidata():
             title = v("filmLabel")
             if not title or re.fullmatch(r"Q\d+", title): continue
             yt = v("ytid") if re.fullmatch(r"[\w-]{11}", v("ytid") or "") else None
-            img = v("image")
+            img = v("poster") or v("image")
             if img: img = img.replace("http://", "https://") + ("&" if "?" in img else "?") + "width=500"
             runtime = None
             try:
@@ -221,6 +222,35 @@ def sync_wikidata():
     log.info("wikidata: added %s", added)
     return added
 
+YT_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
+TRAILER_MAX = int(os.environ.get("TRAILER_MAX", "60"))   # 1 search = 100 quota; free quota 10,000/din
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", html.unescape(s or "").lower()).strip()
+
+def sync_trailers():
+    """YouTube Data API se official trailer dhoondta hai (sirf embed ke liye). Key na ho to skip."""
+    if not YT_KEY: return 0
+    tried = found = fails = 0
+    for mid, title, year in db.trailer_candidates(TRAILER_MAX):
+        if tried >= TRAILER_MAX or fails >= 3: break
+        if db.get_meta(f"tt{mid}"): continue
+        r = http_get("https://www.googleapis.com/youtube/v3/search", timeout=25, tries=1, params={
+            "part": "snippet", "q": f"{title} {year or ''} official trailer", "type": "video",
+            "videoEmbeddable": "true", "maxResults": 5, "key": YT_KEY})
+        tried += 1
+        if not r: fails += 1; continue
+        db.set_meta(f"tt{mid}", "1")
+        try: items = r.json().get("items", [])
+        except Exception: continue
+        for it in items:
+            vt = _norm(it["snippet"]["title"])
+            if "trailer" in vt and _norm(title) in vt:
+                db.set_trailer(mid, it["id"]["videoId"]); found += 1; break
+        time.sleep(0.2)
+    log.info("trailers: found %s of %s", found, tried)
+    return found
+
 def run_sync():
     if not _lock.acquire(blocking=False):
         return "already running"
@@ -231,9 +261,12 @@ def run_sync():
         except Exception: log.exception("wikidata sync failed")
         try: a = sync_archive()
         except Exception: log.exception("archive sync failed")
+        t = 0
+        try: t = sync_trailers()
+        except Exception: log.exception("trailer sync failed")
         db.set_meta("last_sync", datetime.utcnow().isoformat())
-        db.set_meta("sync_status", f"done: +{w} wikidata, +{a} archive")
-        return f"done: +{w} wikidata, +{a} archive"
+        db.set_meta("sync_status", f"done: +{w} wikidata, +{a} archive, +{t} trailers")
+        return f"done: +{w} wikidata, +{a} archive, +{t} trailers"
     finally:
         _lock.release()
 
