@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ m.title }} S{{ sn }}E{{ en }}: {{ ep_title }} | {{ site_name }}{% endblock %}
+{% block desc %}{{ (ep.overview or m.overview)[:155] }}{% endblock %}
+{% block ogtitle %}{{ m.title }} S{{ sn }}E{{ en }} | {{ site_name }}{% endblock %}
+{% block head %}{% if use_vjs %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video-js.min.css">{% endif %}{% endblock %}
+{% block vjs %}{% if use_vjs %}<script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video.min.js"></script>{% endif %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <header class="page-head"><h1>{{ ep_title }}</h1><p class="lead"><a href="/series/{{ m.slug }}">{{ m.title }}</a> - Season {{ sn }}, Episode {{ en }}{% if ep.air_date %} - {{ ep.air_date }}{% endif %}</p></header>
+  {% if ep.overview %}<p class="overview">{{ ep.overview }}</p>{% endif %}
+  {% set jw = 'https://www.justwatch.com/us/search?q=' ~ (m.title|urlencode) %}{% set yts = '' %}
+  {% include "_state.html" %}
+  {{ ui.ad() }}
+</div>
+{% endblock %}

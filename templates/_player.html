@@ -1,0 +1,24 @@
+{# inputs: m, active (source), playable (list), ep (optional) #}
+{% if active %}
+<div class="player-wrap" {% if m.is_free and m.archive_id %}data-embed="https://archive.org/embed/{{ m.archive_id|urlencode }}"{% endif %}>
+  {% set st = active.source_type %}
+  {% if st in ('mp4', 'hls', 'dash') %}
+    <div class="player vjs-holder">
+      <video id="cv-player" class="video-js vjs-cinevora vjs-big-play-centered" controls preload="metadata" playsinline poster="{{ m.image or '' }}"{% if st != 'mp4' %} data-src="{{ active.embed_url }}" data-type="{{ {'hls': 'application/x-mpegURL', 'dash': 'application/dash+xml'}[st] }}"{% endif %}>
+        {% if st == 'mp4' %}<source src="{{ active.embed_url }}" type="video/mp4">{% endif %}
+        {% if active.subtitles_url %}<track kind="subtitles" src="{{ active.subtitles_url }}" srclang="{{ active.subtitle_lang or 'en' }}" label="{{ active.subtitle_lang or 'English' }}">{% endif %}
+        <p class="vjs-no-js">Please enable JavaScript and use a modern browser to watch this video.</p>
+      </video>
+    </div>
+    <div class="player-tools"></div>
+  {% elif st == 'youtube' %}
+    <div class="player"><div class="yt-fill" data-id="{{ yt_id(active.embed_url) }}" data-title="{{ m.title }}">
+      <button type="button" aria-label="Play {{ m.title }}"><img loading="lazy" src="https://i.ytimg.com/vi/{{ yt_id(active.embed_url) }}/hqdefault.jpg" alt=""><span class="play"></span></button></div></div>
+  {% else %}
+    <div class="player"><iframe src="{{ active.embed_url }}" title="{{ m.title }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  {% endif %}
+  <p class="player-msg" hidden>This video could not be loaded. Please try again later or choose another source.</p>
+  <p class="small src-info">Source: {{ active.provider }}{% if active.language %} · Audio: {{ active.language }}{% endif %}{% if active.quality %} · {{ active.quality }}{% endif %}</p>
+  {% if playable|length > 1 %}<p class="srcs">{% for s in playable %}<a class="{{ 'on' if s.id == active.id }}" href="?src={{ s.id }}#watch">{{ s.language or s.provider }}{% if s.quality %} {{ s.quality }}{% endif %}</a>{% endfor %}</p>{% endif %}
+</div>
+{% endif %}

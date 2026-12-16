@@ -1,13 +1,35 @@
 {% extends "base.html" %}
 {% block title %}About Us | {{ site_name }}{% endblock %}
+{% block desc %}CineVora is a movie and TV discovery website. Learn what we offer, where our information comes from and how we respect copyright.{% endblock %}
 {% block main %}
 <div class="wrap narrow prose">
 <h1>About CineVora</h1>
-<p>CineVora is a movie discovery website. We help you find movies from Hollywood, Bollywood, South India and the rest of the world, watch official trailers, and see where a movie is available on legal platforms.</p>
-<h2>Free movies, legally</h2>
-<p>CineVora does not host or stream copyrighted movies. The Free Legal Movies section lists full-length films that are in the public domain or released under open licenses. They play from the Internet Archive and can be downloaded from there.</p>
+<p>CineVora is an entertainment discovery website. We help you find movies, TV series, web series and dramas from around the world, read a short summary, see the cast and director where that information is available, watch official trailers, and find out where a title can be watched legally.</p>
+
+<h2>What you can explore</h2>
+<ul>
+  <li><strong>Movies:</strong> Hollywood, Bollywood, South Indian, Pakistani, Indian Punjabi, animated and classic films, plus the latest and most popular releases.</li>
+  <li><strong>Series and dramas:</strong> Pakistani dramas and web series, Indian web series, international web series, Turkish dramas and animated series.</li>
+  <li><strong>Free legal movies:</strong> full-length films that are in the public domain or released under an open license.</li>
+</ul>
+<p>A category only appears in the menu when it has titles in it. How much we know about a title depends on the public data sources available for it, so some pages have more detail than others.</p>
+
+<h2>How to use the site</h2>
+<p>Browse the menu or use search and filters (genre, year, language, country) to find a title. Every title page shows one of three states:</p>
+<ul>
+  <li><strong>Available to watch:</strong> an authorized source allows the video to play on CineVora, for example a public-domain film from the Internet Archive.</li>
+  <li><strong>Official watch options:</strong> the title is available from an official provider. We link to it, and the video plays on the provider's own service.</li>
+  <li><strong>Coming soon:</strong> we do not have an authorized viewing option for this title yet. You can still read about it and watch its official trailer when one is available.</li>
+</ul>
+
+<h2>Copyright and what we do not do</h2>
+<p>CineVora does not own, upload or distribute copyrighted movies or series, and we do not store video files. Full movies that play on this site come from sources that allow it, such as the public-domain and open-license collections of the Internet Archive. Trailers are shown with the official embedded players of the video platforms that host them. Posters, descriptions and other details belong to their respective owners or are used under the licenses of the sources we credit.</p>
+<p>We respect the rights of copyright owners. If you believe something on CineVora infringes your rights, please read our <a href="/dmca">DMCA / Copyright policy</a> and contact us.</p>
+
 <h2>Where our information comes from</h2>
-<p>Movie details come from Wikidata (CC0) and Wikipedia (CC BY-SA 4.0). Free films come from the Internet Archive. Our catalog is updated automatically every day. Because it is automatic, a detail can occasionally be incomplete or wrong. Tell us and we will fix it.</p>
-<h2>Contact</h2><p>Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+<p>Movie and series details come from Wikidata (CC0) and summaries from Wikipedia (CC BY-SA 4.0). Free films come from the Internet Archive. Our catalog is updated automatically, so an entry can occasionally be incomplete or wrong. If you spot a mistake, tell us and we will correct it.</p>
+
+<h2>Contact</h2>
+<p>Questions, corrections or business enquiries: use our <a href="/contact">contact form</a>.</p>
 </div>
 {% endblock %}

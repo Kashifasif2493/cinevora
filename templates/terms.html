@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Terms &amp; Conditions | {{ site_name }}{% endblock %}
+{% block desc %}The rules for using CineVora: acceptable use, copyright, third-party content, disclaimers and changes to these terms.{% endblock %}
+{% block main %}
+<div class="wrap narrow prose">
+<h1>Terms &amp; Conditions</h1>
+<p class="small">Last updated: 15 December 2026</p>
+<p>These terms apply to your use of the CineVora website. By using the site you agree to them. If you do not agree, please do not use the site. {% if operator %}CineVora is operated by {{ operator }}.{% endif %}</p>
+
+<h2>1. About the service</h2>
+<p>CineVora is an information and discovery website about movies, series and dramas. We show details, trailers and links to where titles can be watched. Playback on CineVora is offered only for titles that have an authorized source, such as public-domain or open-license films. We do not provide access to copyrighted content without authorization.</p>
+
+<h2>2. Using the website</h2>
+<p>You agree to use CineVora lawfully and fairly. You must not:</p>
+<ul>
+  <li>try to disrupt, overload or gain unauthorized access to the website, its servers or its data;</li>
+  <li>use automated tools to copy the website's content in bulk, or to send spam through the contact form;</li>
+  <li>use the website to infringe anyone's copyright or other rights;</li>
+  <li>pretend to be another person or give false information to us.</li>
+</ul>
+<p>We may block access to anyone who breaks these rules.</p>
+
+<h2>3. Intellectual property and copyright</h2>
+<p>The CineVora name, logo, design and the original text we write belong to us or our licensors. Movie and series titles, posters, artwork, trailers and other media belong to their respective owners. Information from Wikidata is released under CC0, and summaries from Wikipedia are available under CC BY-SA 4.0, and we credit these sources on our pages. Free films come from sources that publish them as public domain or under an open license, and each film page shows its license. Rules about what counts as public domain differ between countries, so please check the rules that apply where you live before copying or sharing a film. To report a copyright problem, see our <a href="/dmca">DMCA / Copyright policy</a>.</p>
+
+<h2>4. Third-party links and embedded content</h2>
+<p>Our pages link to, and embed content from, other websites and services such as YouTube, the Internet Archive and official streaming providers. We do not control these services and are not responsible for their content, availability, privacy practices or terms. Your use of them is governed by their own terms. A link on CineVora is not an endorsement.</p>
+
+<h2>5. Your responsibilities</h2>
+<p>You are responsible for how you use the website and any content you watch or download from it, and for making sure your use is lawful where you live. Free downloads are offered only for films whose license allows it. Messages you send us must be accurate and lawful.</p>
+
+<h2>6. Accuracy of information</h2>
+<p>Our catalog is built automatically from public data sources and may contain errors, gaps or out-of-date information, including release dates, languages and availability. We do not guarantee that a title is available on any service we link to.</p>
+
+<h2>7. Disclaimer</h2>
+<p>CineVora is provided "as is" and "as available", without warranties of any kind, to the extent permitted by law. We do not promise that the website will be uninterrupted, error-free or secure, or that any video will play on your device.</p>
+
+<h2>8. Limitation of liability</h2>
+<p>To the extent permitted by law, CineVora and the people who run it are not liable for any indirect, incidental or consequential loss, or for loss of data, profit or goodwill, arising from your use of, or inability to use, the website or any third-party service linked from it. Nothing in these terms limits liability that cannot be limited by law.</p>
+
+<h2>9. Website availability</h2>
+<p>We may change, suspend or stop any part of the website at any time, for example for maintenance, or when a source or provider is no longer available.</p>
+
+<h2>10. Advertising</h2>
+<p>CineVora may show advertising. Advertisers are third parties, and we are not responsible for their products or services. See our <a href="/privacy">Privacy Policy</a> for how advertising and cookies are handled.</p>
+
+<h2>11. Changes to these terms</h2>
+<p>We may update these terms from time to time. The "last updated" date at the top shows the latest version. If you keep using the website after a change, you accept the updated terms.</p>
+
+{% if jurisdiction %}<h2>12. Governing law</h2>
+<p>These terms are governed by the laws of {{ jurisdiction }}, without limiting any rights you have under mandatory consumer laws where you live.</p>{% endif %}
+
+<h2>{{ 13 if jurisdiction else 12 }}. Contact</h2>
+<p>Questions about these terms: use our <a href="/contact">contact form</a>{% if contact_email %} or email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}.</p>
+</div>
+{% endblock %}

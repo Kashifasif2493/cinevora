@@ -15,9 +15,9 @@
         {% if hero.language %}<li>{{ hero.language.split(',')[0] }}</li>{% endif %}
       </ul>
       <p class="lead">{{ hero.overview[:230] }}{% if hero.overview|length > 230 %}...{% endif %}</p>
-      <div class="actions"><a class="btn" href="/movie/{{ hero.slug }}">Movie details</a><a class="btn ghost" href="/free-movies">Browse free movies</a></div>
+      <div class="actions"><a class="btn" href="/{{ 'series' if hero.kind == 'series' else 'movie' }}/{{ hero.slug }}">Movie details</a><a class="btn ghost" href="/free-movies">Browse free movies</a></div>
     </div>
-    {% if hero.image %}<a class="hero-poster" href="/movie/{{ hero.slug }}" aria-label="{{ hero.title }}"><img src="{{ hero.image }}" alt="{{ hero.title }} poster" width="300" height="450" onerror="this.src=this.src.replace('maxresdefault','mqdefault')"></a>{% endif %}
+    {% if hero.image %}<a class="hero-poster" href="/{{ 'series' if hero.kind == 'series' else 'movie' }}/{{ hero.slug }}" aria-label="{{ hero.title }}"><img src="{{ hero.image }}" alt="{{ hero.title }} poster" width="300" height="450" onerror="this.src=this.src.replace('maxresdefault','mqdefault')"></a>{% endif %}
   </div>
 </section>
 {% else %}
@@ -32,11 +32,15 @@
 {% if free %}<div class="band"><div class="wrap">{{ ui.rail("Free legal movies", "/free-movies", free) }}</div></div>{% endif %}
 <div class="wrap">
   {{ ui.ad() }}
-  {{ ui.rail("Latest movies", "/latest", latest) }}
-  {{ ui.rail("Hollywood", "/hollywood", regions.hollywood) }}
-  {{ ui.rail("Bollywood", "/bollywood", regions.bollywood) }}
-  {{ ui.rail("Pakistani", "/pakistani", regions.pakistani) }}
-  {{ ui.rail("South Indian", "/south-indian", regions.south) }}
-  {{ ui.rail("International", "/international", regions.international) }}
+  {{ ui.rail("Latest releases", "/latest", latest) }}
+  {{ ui.rail("Hollywood", "/hollywood", rows["hollywood"]) }}
+  {{ ui.rail("Bollywood", "/bollywood", rows["bollywood"]) }}
+  {{ ui.rail("Pakistani movies", "/pakistani", rows["pakistani"]) }}
+  {{ ui.rail("Pakistani dramas", "/pakistani-dramas", rows["pakistani-dramas"]) }}
+  {{ ui.rail("Turkish dramas", "/turkish-dramas", rows["turkish-dramas"]) }}
+  {{ ui.rail("Indian web series", "/indian-web-series", rows["indian-web-series"]) }}
+  {{ ui.rail("South Indian", "/south-indian", rows["south-indian"]) }}
+  {{ ui.rail("Animated movies", "/animated-movies", rows["animated-movies"]) }}
+  {{ ui.rail("International", "/international", rows["international"]) }}
 </div>
 {% endblock %}

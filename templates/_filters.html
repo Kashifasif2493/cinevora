@@ -1,0 +1,17 @@
+<form class="filters" method="get" action="{{ path }}">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  {% if args.get('cat') %}<input type="hidden" name="cat" value="{{ args.get('cat') }}">{% endif %}
+  <select name="genre" aria-label="Genre"><option value="">All genres</option>{% for g in facets.genres %}<option value="{{ g }}" {{ 'selected' if args.get('genre') == g }}>{{ g }}</option>{% endfor %}</select>
+  <select name="year" aria-label="Year"><option value="">Any year</option>{% for y in facets.years %}<option value="{{ y }}" {{ 'selected' if args.get('year') == y|string }}>{{ y }}</option>{% endfor %}</select>
+  <select name="language" aria-label="Language"><option value="">Any language</option>{% for l in facets.languages %}<option value="{{ l }}" {{ 'selected' if args.get('language') == l }}>{{ l }}</option>{% endfor %}</select>
+  {% if path == '/search' %}
+  <select name="country" aria-label="Country"><option value="">Any country</option>{% for c in facets.countries %}<option value="{{ c }}" {{ 'selected' if args.get('country') == c }}>{{ c }}</option>{% endfor %}</select>
+  <select name="kind" aria-label="Type"><option value="">Movies & series</option><option value="movie" {{ 'selected' if args.get('kind') == 'movie' }}>Movies</option><option value="series" {{ 'selected' if args.get('kind') == 'series' }}>Series</option></select>
+  <select name="cat" aria-label="Category"><option value="">All categories</option>{% for slug, c in cats.items() %}<option value="{{ slug }}" {{ 'selected' if args.get('cat') == slug }}>{{ c.title }}</option>{% endfor %}</select>
+  <label class="chk"><input type="checkbox" name="hindi_dubbed" value="1" {{ 'checked' if args.get('hindi_dubbed') }}> Hindi dubbed</label>
+  <label class="chk"><input type="checkbox" name="punjabi" value="1" {{ 'checked' if args.get('punjabi') }}> Punjabi</label>
+  {% endif %}
+  <select name="sort" aria-label="Sort"><option value="">Default order</option><option value="latest" {{ 'selected' if args.get('sort') == 'latest' }}>Newest</option><option value="trending" {{ 'selected' if args.get('sort') == 'trending' }}>Most popular</option><option value="oldest" {{ 'selected' if args.get('sort') == 'oldest' }}>Oldest</option><option value="title" {{ 'selected' if args.get('sort') == 'title' }}>A to Z</option></select>
+  <button class="btn ghost" type="submit">Filter</button>
+  <a class="reset" href="{{ path }}">Reset</a>
+</form>

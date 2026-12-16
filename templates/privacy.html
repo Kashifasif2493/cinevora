@@ -1,16 +1,62 @@
 {% extends "base.html" %}
 {% block title %}Privacy Policy | {{ site_name }}{% endblock %}
+{% block desc %}How CineVora handles visitor information, cookies, third-party services and advertising.{% endblock %}
 {% block main %}
 <div class="wrap narrow prose">
 <h1>Privacy Policy</h1>
-<p>Last updated: {{ now_year }}. CineVora does not require registration. We do not ask for your name or email to use the site.</p>
-<h2>Information we collect</h2>
-<p>Our servers keep standard technical logs (IP address, browser type, pages visited) for security and to keep the site running. Search words you type are used only to show results.</p>
-<h2>Cookies and advertising</h2>
-<p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalized advertising at <a href="https://adssettings.google.com" rel="noopener nofollow">Google Ads Settings</a>. Where required, such as the EEA and UK, ads and cookies are shown only according to your consent choices.</p>
-<h2>Third-party content</h2>
-<p>Videos play from YouTube (using the privacy-enhanced domain, loaded only after you click play) and from the Internet Archive. These services may collect data under their own privacy policies. Download links lead to archive.org.</p>
-<h2>Children</h2><p>CineVora is not directed to children under 13 and does not knowingly collect their data.</p>
-<h2>Contact</h2><p>Privacy questions: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+<p class="small">Last updated: 15 December 2026</p>
+<p>This policy explains what information CineVora ("we", "us") handles when you visit this website, and what choices you have. {% if operator %}CineVora is operated by {{ operator }}.{% endif %} You do not need an account to use CineVora, and we do not ask you to register.</p>
+
+<h2>1. Information we collect</h2>
+<ul>
+  <li><strong>Technical data:</strong> like most websites, our hosting provider and servers process standard request data such as your IP address, browser type, device, the pages you request and the time. This is used to deliver the website, keep it secure and fix problems.</li>
+  <li><strong>Search and filters:</strong> the words you type in search are used to show results.</li>
+  <li><strong>Contact form:</strong> if you write to us, we store your name, email address, subject and message so that we can read and answer it. We also store a one-way hash of your IP address (not the address itself) to limit spam and repeated submissions.</li>
+</ul>
+<p>We do not ask for payment details, and we do not knowingly collect sensitive personal information.</p>
+
+<h2>2. Cookies and similar technologies</h2>
+<p>CineVora itself does not set its own cookies and does not use analytics or tracking tools at this time. If we add analytics in the future, this policy will be updated first.</p>
+<p>Some third-party services that appear on our pages (see section 4) may set cookies or similar identifiers on their own, for example when you play an embedded video or when advertising is shown. You can control cookies in your browser settings.</p>
+
+<h2>3. Advertising</h2>
+{% if adsense_client %}
+<p>CineVora shows advertisements served by Google AdSense. Google and its partners use cookies and similar technologies to show ads and to measure them, and these may be based on your visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads to you based on your visit to this site and other sites on the internet. You can manage personalized advertising at <a href="https://adssettings.google.com" rel="noopener nofollow">Google Ads Settings</a>, or opt out of many third-party advertising cookies at <a href="https://www.aboutads.info" rel="noopener nofollow">aboutads.info</a>. Learn more in <a href="https://policies.google.com/technologies/ads" rel="noopener nofollow">how Google uses information from sites that use its services</a>. Where the law requires your consent for advertising cookies, you should be asked for it.</p>
+{% else %}
+<p>CineVora does not currently show advertisements. We plan to use Google AdSense in the future. If we do, Google and its partners may use cookies to show and measure ads, and we will update this section with the details and your choices before ads go live.</p>
+{% endif %}
+
+<h2>4. Third-party services</h2>
+<p>To work, our pages load content from other services. When your browser requests that content, the service can see technical data such as your IP address. These services have their own privacy policies.</p>
+<ul>
+  <li><strong>Google Fonts</strong> (fonts used on every page).</li>
+  <li><strong>YouTube</strong> (official trailers and, where authorized, episodes). We use the privacy-enhanced embed address and load the player only after you click play, but YouTube video thumbnail images are requested when a page with a video is shown.</li>
+  <li><strong>Internet Archive</strong> (free films, their posters and the player).</li>
+  <li><strong>Wikimedia Commons</strong> (some poster images) and <strong>Wikipedia and Wikidata</strong> (details and summaries, which we collect on our servers rather than in your browser).</li>
+  <li><strong>cdnjs (Cloudflare)</strong> (the Video.js video player code, on pages that use it).</li>
+  {% if email_notify %}<li><strong>Resend</strong> (email delivery): when you send us a message, its content is passed to this email service so that we are notified.</li>{% endif %}
+  <li><strong>External links</strong> such as JustWatch or official streaming providers, which open on their own websites.</li>
+</ul>
+
+<h2>5. How we use information and who we share it with</h2>
+<p>We use information to run and secure the website, answer messages and improve CineVora. We do not sell your personal information. We share data only with the service providers needed to run the site (for example our hosting provider) and when the law requires it.</p>
+
+<h2>6. Retention and security</h2>
+<p>Contact messages are kept for up to {{ retention_days }} days and then deleted automatically, or earlier if you ask us to delete them. Server logs are kept by our hosting provider according to its own practices. We use reasonable technical measures to protect the data we hold, such as HTTPS and restricted administrator access, but no method of storage or transmission on the internet is completely secure.</p>
+
+<h2>7. Your rights</h2>
+<p>Depending on where you live, you may have the right to ask what personal data we hold about you, to correct it, to delete it, or to object to certain uses. To make a request, write to us through the <a href="/contact">contact form</a>{% if contact_email %} or at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}. We may need to confirm that the message comes from you.</p>
+
+<h2>8. Children</h2>
+<p>CineVora is not directed at children under 13, and we do not knowingly collect personal information from them. If you believe a child has sent us personal information, contact us and we will delete it.</p>
+
+<h2>9. International visitors</h2>
+<p>Our website and the services we use may process data in countries other than your own.</p>
+
+<h2>10. Changes to this policy</h2>
+<p>We may update this policy from time to time. The "last updated" date at the top shows when it last changed.</p>
+
+<h2>11. Contact</h2>
+<p>For privacy questions, use the <a href="/contact">contact form</a>{% if contact_email %} or email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}.</p>
 </div>
 {% endblock %}

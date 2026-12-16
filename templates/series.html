@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} - {{ 'TV series' if m.kind == 'series' else 'Movie' }} details | {{ site_name }}{% endblock %}
+{% block desc %}{{ m.overview[:155] }}{% endblock %}
+{% block ogtitle %}{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} | {{ site_name }}{% endblock %}
+{% block ogtype %}{{ 'video.tv_show' if m.kind == 'series' else 'video.movie' }}{% endblock %}
+{% block ogimage %}{% if m.image %}<meta property="og:image" content="{{ m.image }}">{% endif %}{% endblock %}
+{% block head %}{% if use_vjs %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video-js.min.css">{% endif %}{% endblock %}
+{% block vjs %}{% if use_vjs %}<script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video.min.js"></script>{% endif %}{% endblock %}
+{% block main %}
+<article class="detail">
+  <div class="detail-bg">{% if m.backdrop_url or m.image %}<img src="{{ m.backdrop_url or m.image }}" alt="" aria-hidden="true">{% endif %}</div>
+  <div class="wrap detail-grid">
+    <div class="poster big" style="--h:{{ (m.title|length * 53 + (m.year or 0)) % 360 }}"><span class="ph" aria-hidden="true">{{ m.title }}<small>{{ m.year or '' }}</small></span>
+      {% if m.image %}<img src="{{ m.image }}" alt="{{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} poster" width="300" height="450" onerror="if(!this.dataset.f&&this.src.indexOf('maxresdefault')>0){this.dataset.f=1;this.src=this.src.replace('maxresdefault','mqdefault')}else{this.remove()}">{% endif %}</div>
+    <div class="info">
+      <h1>{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</h1>
+      <ul class="facts">
+        {% if m.kind == 'series' %}<li>{{ 'Web series' if m.is_web else 'TV series' }}</li>{% endif %}
+        {% if m.release_date %}<li>Released {{ m.release_date }}</li>{% endif %}
+        {% if m.runtime %}<li>{{ m.runtime }} min</li>{% endif %}
+        {% if m.season_count %}<li>{{ m.season_count }} season{{ '' if m.season_count == 1 else 's' }}</li>{% endif %}
+        {% if m.episode_count %}<li>{{ m.episode_count }} episodes</li>{% endif %}
+        {% if m.rating %}<li>Rating {{ '%.1f' % m.rating }}/10</li>{% endif %}
+        {% if m.original_language or m.language %}<li>Language: {{ m.original_language or m.language }}</li>{% endif %}
+        {% if m.audio_languages %}<li>Audio: {{ m.audio_languages }}</li>{% endif %}
+        {% if m.country %}<li>{{ m.country }}</li>{% endif %}
+        {% if m.quality %}<li>{{ m.quality }}</li>{% endif %}
+      </ul>
+      {% if genres %}<p class="chips">{% for g in genres %}<a href="/search?genre={{ g|urlencode }}">{{ g }}</a>{% endfor %}</p>{% endif %}
+      <p class="overview">{{ m.overview }}</p>
+      {% if m.wiki_url %}<p class="small">Summary from <a href="{{ m.wiki_url }}" rel="noopener nofollow">Wikipedia</a> (CC BY-SA 4.0).</p>{% endif %}
+      {% set dirs = credits|selectattr('role','equalto','director')|list %}{% set cast = credits|selectattr('role','equalto','cast')|list %}
+      {% if dirs %}<p class="credit-line"><strong>Director:</strong> {{ dirs|map(attribute='name')|join(', ') }}</p>{% endif %}
+      {% if cast %}<p class="credit-line"><strong>Cast:</strong> {% for c in cast %}{{ c.name }}{% if c.character %} <span class="small">as {{ c.character }}</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+      <div class="actions"><a class="btn" href="{{ '#episodes' if playable_eps else '#watch' }}">{{ 'Watch episodes' if playable_eps else ('Watch' if state == 'available' else 'Watch options') }}</a>{% if state != 'available' and not playable_eps %}<a class="btn ghost" href="{{ jw }}" rel="nofollow noopener" target="_blank">Search on JustWatch</a>{% endif %}</div>
+      {% if m.license %}<p class="small">License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a></p>{% endif %}
+    </div>
+  </div>
+  <div class="wrap">
+    {% if not playable_eps or state == 'available' %}{% include "_state.html" %}{% endif %}
+    <section class="block" id="episodes">
+      <div class="block-head"><h2>Seasons & episodes</h2></div>
+      {% if seasons %}{% for s in seasons %}
+      <details class="season" {{ 'open' if loop.first }}><summary>Season {{ s.season_number }}{% if s.name %} - {{ s.name }}{% endif %} <span class="small">({{ s.episodes|length }} episodes)</span></summary>
+        <ul class="eps">{% for e in s.episodes %}<li><a href="/series/{{ m.slug }}/season-{{ s.season_number }}/episode-{{ e.episode_number }}"><span class="en">E{{ e.episode_number }}</span><span class="et">{{ e.name or ('Episode ' ~ e.episode_number) }}</span>{% if e.air_date %}<span class="small">{{ e.air_date }}</span>{% endif %}{% if e.id in playable_eps %}<span class="tag-ep">Watch</span>{% endif %}</a></li>{% endfor %}</ul>
+      </details>{% endfor %}
+      {% else %}<p class="note">Episode details are not available for this series yet. They appear automatically when a reliable data source provides them.</p>{% endif %}
+    </section>
+    {{ ui.ad() }}
+    {{ ui.rail("More like this", "/trending", related) }}
+  </div>
+</article>
+{% endblock %}

@@ -1,12 +1,38 @@
 {% extends "base.html" %}
 {% block title %}DMCA / Copyright Policy | {{ site_name }}{% endblock %}
+{% block desc %}How to report copyright infringement on CineVora, what to include, and how counter-notifications work.{% endblock %}
 {% block main %}
 <div class="wrap narrow prose">
 <h1>DMCA / Copyright Policy</h1>
-<p>CineVora respects copyright. We do not host or upload movie files. Full movies on this site are limited to public-domain or openly licensed films hosted by the Internet Archive, and everything else is information, official trailers embedded from YouTube, and links to legal platforms.</p>
-<h2>Report an infringement</h2>
-<p>If you are the copyright owner, or authorized to act for the owner, and believe something on CineVora infringes your rights, email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> with:</p>
-<ol><li>Your name and contact details.</li><li>The exact CineVora page URL.</li><li>A description of the work you say is infringed.</li><li>A statement that you have a good-faith belief the use is not authorized.</li><li>A statement, under penalty of perjury, that the information is accurate and you are authorized to act.</li><li>Your signature.</li></ol>
-<p>We review notices promptly and remove the listing when a claim is valid. For films hosted by the Internet Archive, you can also contact the Internet Archive directly.</p>
+<p class="small">Last updated: 15 December 2026</p>
+<p>CineVora respects copyright owners and expects visitors to do the same. We do not own the movies, series, images or other works that are described on this website, and we do not claim to.</p>
+
+<h2>What CineVora does and does not host</h2>
+<p>CineVora does not store movie or series video files. Full films that play on CineVora are provided by third-party sources that allow it, such as the Internet Archive's public-domain and open-license collections. Trailers play through the embedded players of the platforms that host them. Titles, summaries, posters and other details are shown for information and come from the public sources credited on our pages.</p>
+
+<h2>Reporting copyright infringement</h2>
+<p>If you are a copyright owner, or are authorized to act for one, and you believe content on CineVora infringes your rights, send us a notice that includes:</p>
+<ol>
+  <li>Your full name, your role (owner or authorized representative), and your contact details (email, and postal address or phone number).</li>
+  <li>A description of the copyrighted work you say is infringed, with a link to an authorized copy if possible.</li>
+  <li>The exact CineVora web address (URL) of each page you want us to review, and a description of what on that page you object to (for example a poster image, a description text, or an embedded video).</li>
+  <li>A statement that you have a good-faith belief that the use is not authorized by the copyright owner, its agent or the law.</li>
+  <li>A statement that the information in your notice is accurate and, under penalty of perjury, that you are the owner or are authorized to act on the owner's behalf.</li>
+  <li>Your physical or electronic signature.</li>
+</ol>
+<p>Please send the notice through our <a href="/contact">contact form</a> (choose a subject that starts with "Copyright")
+{% if dmca_email %} or by email to <a href="mailto:{{ dmca_email }}">{{ dmca_email }}</a>{% endif %}. Incomplete notices may delay our review. Please do not send notices that you know to be false: knowingly making a false claim can have legal consequences.</p>
+
+<h2>What happens next</h2>
+<p>We review complete notices promptly. If a claim is valid, we will remove or disable the content or link we are responsible for. For videos that are hosted by another service, such as the Internet Archive, the owner of the work can also contact that service directly, and removing our link does not remove the file from that service. We may send the affected party a copy of the notice.</p>
+
+<h2>Counter-notification</h2>
+<p>If you believe content was removed by mistake or misidentification, you may send us a counter-notification that includes: your name and contact details; the content that was removed and where it appeared before removal; a statement, under penalty of perjury, that you have a good-faith belief it was removed by mistake or misidentification; your consent to the legal process that applies to your location; and your signature. If we receive a valid counter-notification, we may pass it to the person who sent the original notice and may restore the content unless that person tells us they have started legal action.</p>
+
+<h2>Repeat infringers</h2>
+<p>Where it applies to us, we may restrict content or sources that are repeatedly reported for infringement.</p>
+
+<h2>This policy is not legal advice</h2>
+<p>This page describes our process in plain language. It is not legal advice, and it does not replace the requirements of the law that applies to you.</p>
 </div>
 {% endblock %}

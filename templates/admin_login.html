@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | {{ site_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}
+<div class="wrap narrow prose"><h1>Administrator login</h1><p>This area is restricted to the site administrator.</p>{% if error %}<div class="cmsg err" role="alert">{{ error }}</div>{% endif %}<form class="cform" method="post" action="/admin/login"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="row"><label for="admin-key">Admin key</label><input id="admin-key" name="admin_key" type="password" required autocomplete="current-password"></div><button class="btn" type="submit">Sign in</button></form></div>
+{% endblock %}

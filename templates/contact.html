@@ -1,9 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Contact Us | {{ site_name }}{% endblock %}
+{% block desc %}Contact CineVora with questions, corrections, copyright notices or business enquiries.{% endblock %}
 {% block main %}
 <div class="wrap narrow prose">
 <h1>Contact us</h1>
-<p>For questions, corrections, advertising or copyright notices, email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. We reply within a few business days.</p>
-<p>For copyright removal requests, please read our <a href="/dmca">DMCA / Copyright Policy</a> first and include the details listed there.</p>
+<p>Send us a question, a correction, a copyright notice or a business enquiry. We try to respond within a few business days.</p>
+{% if contact_email %}<p>You can also write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+
+{% if sent %}<div class="cmsg ok" role="status"><strong>Thank you.</strong> Your message has been received. We will read it and reply to the email address you gave us if a reply is needed.</div>{% endif %}
+{% if form_error %}<div class="cmsg err" role="alert">{{ form_error }}</div>{% endif %}
+{% if errors %}<div class="cmsg err" role="alert">Please fix the highlighted fields and send again.</div>{% endif %}
+
+<form class="cform" method="post" action="/contact" novalidate>
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="hp" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="row">
+    <label for="c-name">Your name</label>
+    <input id="c-name" name="name" type="text" required minlength="2" maxlength="80" autocomplete="name" value="{{ values.get('name', '') }}" {% if errors.get('name') %}aria-invalid="true" aria-describedby="e-name"{% endif %}>
+    {% if errors.get('name') %}<p class="ferr" id="e-name">{{ errors['name'] }}</p>{% endif %}
+  </div>
+  <div class="row">
+    <label for="c-email">Your email</label>
+    <input id="c-email" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ values.get('email', '') }}" {% if errors.get('email') %}aria-invalid="true" aria-describedby="e-email"{% endif %}>
+    {% if errors.get('email') %}<p class="ferr" id="e-email">{{ errors['email'] }}</p>{% endif %}
+  </div>
+  <div class="row">
+    <label for="c-subject">Subject</label>
+    <input id="c-subject" name="subject" type="text" required minlength="3" maxlength="120" value="{{ values.get('subject', '') }}" {% if errors.get('subject') %}aria-invalid="true" aria-describedby="e-subject"{% endif %}>
+    {% if errors.get('subject') %}<p class="ferr" id="e-subject">{{ errors['subject'] }}</p>{% endif %}
+  </div>
+  <div class="row">
+    <label for="c-message">Message</label>
+    <textarea id="c-message" name="message" required minlength="10" maxlength="3000" rows="7" {% if errors.get('message') %}aria-invalid="true" aria-describedby="e-message"{% endif %}>{{ values.get('message', '') }}</textarea>
+    {% if errors.get('message') %}<p class="ferr" id="e-message">{{ errors['message'] }}</p>{% endif %}
+  </div>
+  <p class="small">By sending this form you agree that we may use your details to answer you, as described in our <a href="/privacy">Privacy Policy</a>. For copyright notices, start the subject with "Copyright" and follow our <a href="/dmca">DMCA policy</a>.</p>
+  <button class="btn" type="submit">Send message</button>
+</form>
 </div>
 {% endblock %}

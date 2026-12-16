@@ -1,16 +1,15 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui with context %}
-{% block title %}Watch {{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} Free Online | {{ site_name }}{% endblock %}
-{% block desc %}Watch {{ m.title }} free online on CineVora. Public-domain / open-license film.{% endblock %}
+{% block title %}Watch {{ m.title }}{% if m.year %} ({{ m.year }}){% endif %} Online | {{ site_name }}{% endblock %}
+{% block desc %}Watch {{ m.title }} on CineVora. Authorized playback source.{% endblock %}
+{% block head %}{% if use_vjs %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video-js.min.css">{% endif %}{% endblock %}
+{% block vjs %}{% if use_vjs %}<script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/{{ videojs }}/video.min.js"></script>{% endif %}{% endblock %}
 {% block main %}
-<div class="wrap narrow">
+<div class="wrap narrow" id="watch">
   <header class="page-head"><h1>{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</h1></header>
-  <div class="player" data-embed="https://archive.org/embed/{{ m.archive_id|urlencode }}">
-    {% if mp4 %}<video controls preload="none" playsinline poster="{{ m.image or '' }}"><source src="{{ m.download_url }}" type="video/mp4"></video>
-    {% else %}<iframe src="https://archive.org/embed/{{ m.archive_id|urlencode }}" title="{{ m.title }}" allowfullscreen loading="lazy"></iframe>{% endif %}
-  </div>
-  <div class="actions"><a class="btn" href="/download/{{ m.slug }}">Free download</a><a class="btn ghost" href="/movie/{{ m.slug }}">Movie details</a>{% if mp4 %}<button type="button" class="btn ghost" data-alt-player>Player not working? Try alternate</button>{% endif %}</div>
-  <p class="small">Source: Internet Archive. License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a>.</p>
+  {% include "_player.html" %}
+  <div class="actions">{% if m.is_free and m.download_url %}<a class="btn" href="/download/{{ m.slug }}">Free download</a>{% endif %}<a class="btn ghost" href="/movie/{{ m.slug }}">Movie details</a>{% if active and active.source_type == 'mp4' and m.archive_id %}<button type="button" class="btn ghost" data-alt-player>Player not working? Try alternate</button>{% endif %}</div>
+  {% if m.license %}<p class="small">License: <a href="{{ m.license }}" rel="noopener nofollow">{{ m.license }}</a></p>{% endif %}
   <div class="gap"></div>
   {{ ui.ad() }}
 </div>

@@ -9,11 +9,14 @@
 <meta name="theme-color" content="#07080d">
 <meta property="og:site_name" content="{{ site_name }}">
 <meta property="og:title" content="{% block ogtitle %}{{ site_name }} - {{ tagline }}{% endblock %}">
+<meta property="og:description" content="{{ self.desc() }}">
 <meta property="og:type" content="{% block ogtype %}website{% endblock %}">
 <meta property="og:url" content="{{ canonical }}">
 {% block ogimage %}{% endblock %}
 <meta name="twitter:card" content="summary_large_image">
-{% block robots %}{% endblock %}
+<meta name="twitter:title" content="{{ self.ogtitle() }}">
+<meta name="twitter:description" content="{{ self.desc() }}">
+{% block robots %}{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +24,8 @@
 <link rel="stylesheet" href="/static/style.css">
 {% if adsense_client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>{% endif %}
 {% block head %}{% endblock %}
+{% for x in (ld or []) %}<script type="application/ld+json">{{ x|tojson }}</script>
+{% endfor %}{% if crumbs and crumbs|length > 1 %}<script type="application/ld+json">{{ breadcrumb_ld(crumbs)|tojson }}</script>{% endif %}
 </head>
 <body>
 <header class="top">
@@ -32,22 +37,25 @@
   <input type="checkbox" id="nav-t" class="nav-t" aria-label="Menu">
   <label for="nav-t" class="burger" aria-hidden="true"><i></i><i></i><i></i></label>
   <nav class="nav">
-    <a href="/latest">Latest</a><a href="/trending">Trending</a><a href="/hollywood">Hollywood</a>
-    <a href="/bollywood">Bollywood</a><a href="/pakistani">Pakistani</a><a href="/south-indian">South Indian</a>
-    <a href="/international">International</a><a class="free" href="/free-movies">Free Movies</a>
-    <a href="/articles">Articles</a>
+    <a href="/latest">Latest</a><a href="/trending">Trending</a>
+    {% for grp, items in nav_groups.items() %}{% if items %}
+    <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true">{{ grp }}</button>
+      <div class="dd-menu">{% for slug, title in items %}<a href="/{{ slug }}">{{ title }}</a>{% endfor %}</div></div>
+    {% endif %}{% endfor %}
+    <a class="free" href="/free-movies">Free Movies</a><a href="/articles">Articles</a>
   </nav>
 </header>
-<main>{% block main %}{% endblock %}</main>
+<main>{% if crumbs and crumbs|length > 1 %}<nav class="crumbs wrap" aria-label="Breadcrumb">{% for n, p in crumbs %}{% if not loop.last %}<a href="{{ p }}">{{ n }}</a><span>/</span>{% else %}<span aria-current="page">{{ n }}</span>{% endif %}{% endfor %}</nav>{% endif %}{% block main %}{% endblock %}</main>
 <footer class="foot">
   <div class="foot-in">
     <div><strong class="logo sm">Cine<span>Vora</span></strong><p>{{ tagline }}</p>
     <p class="small">CineVora does not host copyrighted movies. Free full movies on this site are public-domain or open-license films streamed from the Internet Archive.</p></div>
-    <div><h4>Explore</h4><a href="/latest">Latest</a><a href="/trending">Trending</a><a href="/free-movies">Free Legal Movies</a><a href="/articles">Articles</a></div>
-    <div><h4>Company</h4><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/privacy">Privacy Policy</a><a href="/dmca">DMCA / Copyright</a></div>
+    <div><h4>Explore</h4><a href="/latest">Latest</a><a href="/trending">Trending</a><a href="/free-movies">Free Legal Movies</a>{% for grp, items in nav_groups.items() %}{% for slug, title in items[:3] %}<a href="/{{ slug }}">{{ title }}</a>{% endfor %}{% endfor %}<a href="/articles">Articles</a></div>
+    <div><h4>Company</h4><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/privacy">Privacy Policy</a><a href="/dmca">DMCA / Copyright</a><a href="/terms">Terms &amp; Conditions</a></div>
   </div>
   <p class="small credit">Movie data: <a href="https://www.wikidata.org" rel="noopener">Wikidata</a> (CC0), summaries from <a href="https://www.wikipedia.org" rel="noopener">Wikipedia</a> (CC BY-SA 4.0), free films from the <a href="https://archive.org" rel="noopener">Internet Archive</a>. &copy; {{ now_year }} {{ site_name }}</p>
 </footer>
+{% block vjs %}{% endblock %}
 <script src="/static/app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Messages | {{ site_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}
+<div class="wrap prose">
+<h1>Contact messages</h1>
+<form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn ghost" type="submit">Log out</button></form>
+<p class="small">{{ items|length }} message(s), newest first. Deleting is permanent.</p>
+{% for m in items %}
+<div class="msgcard">
+  <p><strong>{{ m.subject }}</strong> <span class="small">&middot; {{ m.created_at.strftime('%Y-%m-%d %H:%M') }} UTC &middot; email notification: {{ 'sent' if m.emailed else 'not sent' }}</span></p>
+  <p class="small">From {{ m.name }} &lt;{{ m.email }}&gt;</p>
+  <p style="white-space:pre-wrap">{{ m.message }}</p>
+  <form method="post" action="/admin/messages/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn ghost" type="submit">Delete</button></form>
+</div>
+{% else %}<p class="note">No messages yet.</p>{% endfor %}
+</div>
+{% endblock %}

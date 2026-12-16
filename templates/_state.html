@@ -1,0 +1,17 @@
+<section class="block" id="watch">
+  <div class="block-head"><h2>
+    {% if state == 'available' %}Watch on CineVora{% elif state == 'official' %}Official watch options{% else %}Coming soon{% endif %}</h2>
+    <span class="state state-{{ state }}">{{ {'available': 'Available to watch', 'official': 'Official watch options', 'coming_soon': 'Coming soon'}[state] }}</span></div>
+  {% if state == 'available' %}
+    {% include "_player.html" %}
+    {% if m.is_free and m.download_url %}<div class="actions"><a class="btn" href="/download/{{ m.slug }}">Free download</a>{% if active and active.source_type == 'mp4' %}<button type="button" class="btn ghost" data-alt-player>Player not working? Try alternate</button>{% endif %}</div>{% endif %}
+  {% elif state == 'official' %}
+    <p class="note">CineVora cannot play this title itself. It is available from the official provider(s) below.</p>
+    <div class="actions">{% for s in official %}<a class="btn {{ '' if loop.first else 'ghost' }}" href="{{ s.embed_url }}" rel="nofollow noopener" target="_blank">Watch on {{ s.provider }}</a>{% endfor %}</div>
+  {% else %}
+    <p class="note">No authorized playback source is available for this title yet. {% if m.trailer_yt %}You can watch the official trailer below.{% endif %}</p>
+    {% if m.trailer_yt %}<div class="yt" data-id="{{ m.trailer_yt }}" data-title="{{ m.title }}"><button type="button" aria-label="Play trailer: {{ m.title }}"><img loading="lazy" src="https://i.ytimg.com/vi/{{ m.trailer_yt }}/hqdefault.jpg" alt=""><span class="play"></span></button></div>{% endif %}
+    <div class="actions"><a class="btn ghost" href="{{ jw }}" rel="nofollow noopener" target="_blank">Search on JustWatch</a>{% if not m.trailer_yt %}<a class="btn ghost" href="{{ yts }}" rel="nofollow noopener" target="_blank">Find trailer on YouTube</a>{% endif %}</div>
+    <p class="small">The JustWatch link is a search shortcut, not a statement that the title is available there.</p>
+  {% endif %}
+</section>
