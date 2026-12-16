@@ -36,3 +36,43 @@ document.querySelectorAll(".player[data-embed]").forEach(function (p) {
   if (v) { var s = v.querySelector("source"); if (s) s.addEventListener("error", toEmbed); v.addEventListener("error", toEmbed); }
   var b = document.querySelector("[data-alt-player]"); if (b) b.addEventListener("click", toEmbed);
 });
+
+// YouTube (authorized full episodes/movies) - click par load, player frame ke andar
+document.addEventListener("click", function (e) {
+  var b = e.target.closest(".yt-fill button");
+  if (!b) return;
+  var box = b.parentElement, f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(box.getAttribute("data-id")) + "?autoplay=1&rel=0&modestbranding=1";
+  f.title = box.getAttribute("data-title") || "Video"; f.allowFullscreen = true;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+  box.innerHTML = ""; box.appendChild(f);
+});
+// Video.js player (MP4 / HLS / DASH) - error handling, quality menu
+(function () {
+  var el = document.getElementById("cv-player");
+  if (!el) return;
+  var wrap = el.closest(".player-wrap"), msg = wrap && wrap.querySelector(".player-msg");
+  if (!window.videojs) { if (msg) msg.hidden = false; return; }
+  var p = videojs(el, { fluid: false, fill: true, controls: true, preload: "metadata", playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+    controlBar: { pictureInPictureToggle: true }, vhs: { overrideNative: !videojs.browser.IS_ANY_SAFARI }, html5: { vhs: { overrideNative: !videojs.browser.IS_ANY_SAFARI }, nativeAudioTracks: !!videojs.browser.IS_ANY_SAFARI, nativeVideoTracks: !!videojs.browser.IS_ANY_SAFARI },
+    userActions: { hotkeys: true } });
+  if (el.getAttribute("data-src")) p.src({ src: el.getAttribute("data-src"), type: el.getAttribute("data-type") });   // HLS/DASH: VHS (MSE) se, taake quality levels milen
+  p.on("error", function () {
+    var emb = wrap && wrap.getAttribute("data-embed");
+    if (emb) { var h = el.closest(".player"); var f = document.createElement("iframe"); f.src = emb; f.allowFullscreen = true; f.title = "Movie player";
+      f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0"; p.dispose(); h.innerHTML = ""; h.appendChild(f); }
+    else { if (msg) msg.hidden = false; }
+  });
+  p.on("loadedmetadata", function () {
+    var ql = p.qualityLevels && p.qualityLevels(), tools = wrap && wrap.querySelector(".player-tools");
+    if (!ql || !tools || ql.length < 2 || tools.querySelector("select")) return;
+    var heights = []; for (var i = 0; i < ql.length; i++) if (ql[i].height && heights.indexOf(ql[i].height) < 0) heights.push(ql[i].height);
+    if (heights.length < 2) return;
+    heights.sort(function (a, b) { return b - a; });
+    var s = document.createElement("select"); s.setAttribute("aria-label", "Quality");
+    s.innerHTML = '<option value="auto">Auto quality</option>' + heights.map(function (h) { return '<option value="' + h + '">' + h + "p</option>"; }).join("");
+    s.addEventListener("change", function () { for (var i = 0; i < ql.length; i++) ql[i].enabled = (s.value === "auto" || String(ql[i].height) === s.value); });
+    tools.appendChild(s);
+  });
+})();
