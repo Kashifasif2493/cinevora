@@ -1,0 +1,4 @@
+# CineVora authorized playback sources. Sirf wo links likhein jin ka aap ke paas permission/authorization hai.
+# type: mp4 | hls | dash | youtube | archive_embed | external (external = official watch link, player mein nahi chalta)
+# auth_status: verified ho aur embed_allowed=true ho, tabhi video CineVora ke andar chalegi. episode: S1E2 (sirf series).
+slug,episode,episode_name,provider,type,url,language,subtitles_url,subtitle_lang,quality,countries,auth_status,embed_allowed,expires,note
