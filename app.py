@@ -1,22 +1,36 @@
-import os, re, hmac, time, logging, threading
+import os, re, hmac, time, logging, threading, secrets, hashlib
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 from xml.sax.saxutils import escape as xesc
-from flask import Flask, render_template, request, abort, Response, redirect
+from flask import Flask, render_template, request, abort, Response, redirect, make_response, session, url_for
 from flask_compress import Compress
 import markdown as md_lib
+import requests
 import db, sync
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("cinevora")
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "1") == "1", PERMANENT_SESSION_LIFETIME=timedelta(hours=8))
 Compress(app)
 db.init_db()
-
 SITE_NAME, TAGLINE = "CineVora", "Movies. Discover. Enjoy."
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
-CONTACT = os.environ.get("CONTACT_EMAIL", "contact@example.com")
+CONTACT = os.environ.get("CONTACT_EMAIL", "").strip()          # Railway variable; koi email invent nahi karte
+DMCA_EMAIL = os.environ.get("DMCA_EMAIL", "").strip() or CONTACT
+OPERATOR = os.environ.get("OPERATOR_NAME", "").strip()          # optional: owner/company ka naam
+JURISDICTION = os.environ.get("LEGAL_JURISDICTION", "").strip() # optional: e.g. "Pakistan"
+RETENTION_DAYS = int(os.environ.get("CONTACT_RETENTION_DAYS", "365"))
+try:
+    db.purge_contacts(max(1, RETENTION_DAYS))
+except Exception:
+    logging.getLogger("cinevora").exception("contact retention cleanup failed")
+
+RESEND_KEY = os.environ.get("RESEND_API_KEY", "").strip()       # optional: email notification (HTTPS API)
+CONTACT_FROM = os.environ.get("CONTACT_FROM", "CineVora <onboarding@resend.dev>")
+SECRET = app.secret_key.encode()
 ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "").strip()
 ADSENSE_SLOT = os.environ.get("ADSENSE_SLOT", "").strip()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
@@ -117,7 +131,8 @@ def title_crumbs(m, extra=None):
 @app.context_processor
 def inject():
     return dict(site_name=SITE_NAME, tagline=TAGLINE, adsense_client=ADSENSE_CLIENT, adsense_slot=ADSENSE_SLOT,
-                contact_email=CONTACT, cats=CATS, nav_groups=nav_groups(), region_label=REGION_LABEL,
+                contact_email=CONTACT, dmca_email=DMCA_EMAIL, operator=OPERATOR, jurisdiction=JURISDICTION,
+                retention_days=RETENTION_DAYS, email_notify=bool(RESEND_KEY and CONTACT), cats=CATS, nav_groups=nav_groups(), region_label=REGION_LABEL,
                 now_year=datetime.utcnow().year, canonical=(SITE_URL or request.url_root.rstrip("/")) + request.path,
                 videojs=VIDEOJS, breadcrumb_ld=breadcrumb_ld, yt_id=yt_id)
 
@@ -165,7 +180,7 @@ def headers(resp):
     if request.path.startswith("/static/"):
         resp.headers["Cache-Control"] = "public, max-age=604800"
     elif request.method == "GET" and resp.mimetype == "text/html" and resp.status_code == 200:
-        resp.headers["Cache-Control"] = "public, max-age=300"
+        resp.headers.setdefault("Cache-Control", "public, max-age=300")
     return resp
 
 # ---------------------------------------------------------------- category pages
@@ -276,13 +291,139 @@ def search():
                            facets=db.facets(), args=request.args, path="/search", crumbs=[("Home", "/"), ("Search", "/search")])
 
 # ---------------------------------------------------------------- static pages + articles
-for _p, _t in (("about", "About Us"), ("contact", "Contact Us"), ("privacy", "Privacy Policy"), ("dmca", "DMCA / Copyright Policy")):
+PAGE_LIST = (("about", "About Us"), ("privacy", "Privacy Policy"), ("dmca", "DMCA / Copyright Policy"), ("terms", "Terms & Conditions"))
+for _p, _t in PAGE_LIST:
     def _mk(p=_p, t=_t):
         def v(): return render_template(f"{p}.html", heading=t, crumbs=[("Home", "/"), (t, "/" + p)])
         v.__name__ = "page_" + p
         return v
     app.add_url_rule("/" + _p, view_func=_mk())
 app.add_url_rule("/privacy-policy", "pp", lambda: redirect("/privacy", 301))
+app.add_url_rule("/terms-and-conditions", "tc", lambda: redirect("/terms", 301))
+
+# ---------------------------------------------------------------- contact form (asli: DB mein save + optional email)
+EMAIL_RE = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]{2,}$")
+def _clean(s, n): return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", (s or "")).strip()[:n]
+def _sign(ts): return hmac.new(SECRET, f"contact:{ts}".encode(), hashlib.sha256).hexdigest()[:32]
+def make_token(ts=None):
+    ts = int(ts or time.time()); return f"{ts}.{_sign(ts)}"
+def check_token(tok):
+    try: ts, sig = (tok or "").split(".", 1); ts = int(ts)
+    except ValueError: return "bad"
+    if not hmac.compare_digest(sig, _sign(ts)): return "bad"
+    age = time.time() - ts
+    return "fast" if age < 4 else ("expired" if age > 7200 else "ok")
+def client_ip_hash():
+    xff = request.headers.get("X-Forwarded-For", "")
+    ip = (xff.split(",")[-1].strip() if xff else "") or request.remote_addr or ""   # rightmost = proxy ne jo dekha
+    return hashlib.sha256(SECRET + ip.encode()).hexdigest()[:40]
+
+def notify_contact(mid, name, email, subject, message):
+    if not (RESEND_KEY and CONTACT): return
+    try:
+        r = requests.post("https://api.resend.com/emails", timeout=15, headers={"Authorization": f"Bearer {RESEND_KEY}"},
+                          json={"from": CONTACT_FROM, "to": [CONTACT], "reply_to": email, "subject": f"[CineVora] {subject}"[:200],
+                                "text": f"New message from the CineVora contact form\n\nName: {name}\nEmail: {email}\n\n{message}"})
+        if r.status_code in (200, 201, 202): db.mark_contact(mid, "emailed", True)
+        else: log.warning("contact email failed: HTTP %s", r.status_code)
+    except Exception:
+        log.exception("contact email error")
+
+@app.route("/contact", methods=["GET", "POST"])
+def contact():
+    ctx = dict(heading="Contact Us", crumbs=[("Home", "/"), ("Contact Us", "/contact")], errors={}, values={},
+               sent=False, form_error=None, token=make_token(), email_enabled=bool(RESEND_KEY and CONTACT))
+    if request.method == "GET":
+        ctx["sent"] = request.args.get("sent") == "1"
+        resp = make_response(render_template("contact.html", **ctx))
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+    f = request.form
+    vals = dict(name=_clean(f.get("name"), 80), email=_clean(f.get("email"), 120),
+                subject=_clean(f.get("subject"), 120), message=_clean(f.get("message"), 3000))
+    ctx["values"] = vals
+    if f.get("website"):                       # honeypot: bot ne bhara; chup chap "sent" dikha do, save nahi
+        return redirect("/contact?sent=1", 303)
+    tok = check_token(f.get("token"))
+    errors = {}
+    if tok == "bad": ctx["form_error"] = "The form could not be verified. Please reload the page and try again."
+    elif tok == "expired": ctx["form_error"] = "This form expired. Please reload the page and send your message again."
+    elif tok == "fast": ctx["form_error"] = "That was very quick. Please wait a few seconds and press Send again."
+    if len(vals["name"]) < 2: errors["name"] = "Please enter your name (at least 2 characters)."
+    if not EMAIL_RE.match(vals["email"]): errors["email"] = "Please enter a valid email address."
+    if len(vals["subject"]) < 3: errors["subject"] = "Please enter a subject (at least 3 characters)."
+    if len(vals["message"]) < 10: errors["message"] = "Please write a message of at least 10 characters."
+    elif len(re.findall(r"https?://|www\.", vals["message"], re.I)) > 2: errors["message"] = "Please remove some links from your message."
+    ctx["errors"] = errors
+    ctx["token"] = make_token()
+    if errors or ctx["form_error"]:
+        return render_template("contact.html", **ctx), 400
+    ih = client_ip_hash()
+    if db.count_recent_contacts(ih, 60) >= 5:
+        ctx["form_error"] = "You have sent several messages recently. Please try again later."
+        return render_template("contact.html", **ctx), 429
+    mid = db.add_contact(vals["name"], vals["email"], vals["subject"], vals["message"], ih)
+    threading.Thread(target=notify_contact, args=(mid, vals["name"], vals["email"], vals["subject"], vals["message"]), daemon=True).start()
+    return redirect("/contact?sent=1", 303)
+
+def _admin_csrf():
+    token = session.get("admin_csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["admin_csrf"] = token
+    return token
+
+def _admin_authenticated():
+    return bool(ADMIN_KEY) and session.get("admin_authenticated") is True
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if not ADMIN_KEY:
+        abort(404)
+    error = None
+    if request.method == "POST":
+        supplied = request.form.get("admin_key", "")
+        token = request.form.get("csrf_token", "")
+        if not hmac.compare_digest(token, _admin_csrf()):
+            error = "Your session expired. Please reload and try again."
+        elif hmac.compare_digest(supplied, ADMIN_KEY):
+            session.clear()
+            session.permanent = True
+            session["admin_authenticated"] = True
+            session["admin_csrf"] = secrets.token_urlsafe(32)
+            return redirect(url_for("admin_messages"), 303)
+        else:
+            error = "The admin key was not accepted."
+    resp = make_response(render_template("admin_login.html", error=error, csrf_token=_admin_csrf(), noindex=True, crumbs=None))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    if not _admin_authenticated():
+        abort(404)
+    if not hmac.compare_digest(request.form.get("csrf_token", ""), _admin_csrf()):
+        abort(400)
+    session.clear()
+    return redirect("/admin/login", 303)
+
+@app.route("/admin/messages")
+def admin_messages():
+    if not _admin_authenticated():
+        return redirect(url_for("admin_login"), 303)
+    resp = make_response(render_template("admin_messages.html", items=db.list_contacts(100), csrf_token=_admin_csrf(), crumbs=None, noindex=True))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+@app.route("/admin/messages/delete", methods=["POST"])
+def admin_message_delete():
+    if not _admin_authenticated():
+        abort(404)
+    if not hmac.compare_digest(request.form.get("csrf_token", ""), _admin_csrf()):
+        abort(400)
+    if request.form.get("id", "").isdigit():
+        db.delete_contact(int(request.form["id"]))
+    return redirect(url_for("admin_messages"), 303)
 
 def load_articles():
     out = []
@@ -330,7 +471,7 @@ def sitemap_index():
 @app.route("/sitemap-main.xml")
 def sitemap_main():
     b = base_url()
-    urls = [b + "/"] + [f"{b}/{s}" for s in CATS] + [f"{b}/{p}" for p in ("articles", "about", "contact", "privacy", "dmca")]
+    urls = [b + "/"] + [f"{b}/{s}" for s in CATS] + [f"{b}/{p}" for p in ("articles", "about", "contact", "privacy", "dmca", "terms")]
     items = "".join(f"<url><loc>{xesc(u)}</loc></url>" for u in urls)
     items += "".join(f"<url><loc>{b}/articles/{xesc(a['slug'])}</loc>" + (f"<lastmod>{a['date']}</lastmod>" if a["date"] else "") + "</url>" for a in load_articles())
     return _xml(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>')
@@ -353,12 +494,14 @@ def health():
     return {"ok": True, "schema_version": db.get_meta("schema_version"), "last_sync": db.get_meta("last_sync"),
             "status": db.get_meta("sync_status"), "last_error": db.get_meta("last_sync_error")}
 
-@app.route("/admin/sync")
+@app.route("/admin/sync", methods=["POST"])
 def admin_sync():
-    if not ADMIN_KEY or not hmac.compare_digest(request.args.get("key", ""), ADMIN_KEY):
+    if not _admin_authenticated():
         abort(404)
+    if not hmac.compare_digest(request.form.get("csrf_token", ""), _admin_csrf()):
+        abort(400)
     threading.Thread(target=sync.run_sync, daemon=True).start()
-    return "Sync started. /health par status dekhein.", 200, {"Content-Type": "text/plain"}
+    return redirect(url_for("admin_messages"), 303)
 
 @app.errorhandler(404)
 def nf(e):
